@@ -8,7 +8,7 @@ namespace FileLogger
 	internal class Logger : ILogger
 	{
 		private readonly LoggerProvider _loggerProvider;
-		private string _category;
+		private readonly string _category;
 
 		public Logger(LoggerProvider provider, string category)
 		{
@@ -36,7 +36,7 @@ namespace FileLogger
 		}
 		public bool IsEnabled(LogLevel logLevel)
 		{
-			return _loggerProvider.IsEnabled(logLevel);
+			return _loggerProvider.IsEnabled(logLevel, _category);
 		}
 		public IDisposable BeginScope<TState>(TState state)
 		{

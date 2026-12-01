@@ -1,1 +1,3 @@
-nuget.exe pack .\FileLogger.nuspec -OutputDirectory nuget
+@echo off
+dotnet pack "%~dp0FileLogger.nuspec" --output "%~dp0nuget"
+exit /b %errorlevel%

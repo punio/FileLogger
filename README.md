@@ -30,7 +30,8 @@ Set it below File in the Logging section.
     },
     "File": {
       "LogLevel": {
-        "default" : "Debug"
+        "Default": "Debug",
+        "MyApp.Services": "Trace"
       },
       "FileName": "test{0:d4}.log",
       "MaxFileSize": 10240, /* 10 kbyte */
@@ -44,7 +45,7 @@ await new HostBuilder()
     .ConfigureAppConfiguration((hostContext, configApp) =>
     {
         // ・・・
-        configApp.AddJsonFile("appsettings.json");
+        configApp.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
     })
     .ConfigureServices(services =>
     {
@@ -70,20 +71,37 @@ Or set on code.
         {
             config.OutputFolder = Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName);
             config.FileName = "{0}.log";
-            config.LogLevel = LogLevel.Debug;
+            config.LogLevel.Default = LogLevel.Debug;
         });
     })
 ```
 
 ## Settings
+
+With configuration reload enabled, the next batch uses the updated file settings for both writes and rotation. Logs already buffered can be written to the new destination.
+
+`Logging:File:LogLevel` accepts `Default` and category rules. A matching File rule uses .NET's logging filter precedence. For categories without a matching File rule, `FileLoggerOptions.LogLevel.Default` acts as an additional minimum alongside the common logging settings.
 | Key | Type | Default | Info
 |---|---|---|---|
-|OutputFolder|string|Where the exe is located|Specify the folder to save the log file
+|OutputFolder|string|Where the exe is located|The directory for log files. It is created when the first batch is written.|
 |FileName|string|{0:d2}.log|Specify the file name.```{0}``` will be replaced by counter.
 |MaxFileSize|int|524288 (500kb)|Specify the maximum size of one file.If this size is exceeded, the file is rotated.Unit is byte.
 |RetainFileCount|int|10|Maximum number of files to save."0" to "RetainFileCount-1" files can be created
 |LocalTime|bool|false|The date and time to be output to the log is output in local time.
 
+
+## Shutdown and diagnostics
+
+Disposing the logging factory or provider stops new entries and drains queued and buffered logs in order. It waits up to five seconds for the writer. On timeout, pending batches are abandoned and an already-running file operation can finish in the background.
+
+The `Punio-FileLogger` `EventSource` reports failures independently of file logging. Subscribe with an `EventListener` or collect the source with a .NET tracing tool.
+
+| Event | Payload |
+|---|---|
+| `FileOperationFailed` (1) | `operation`, `path`, `affectedEntries`, `errorType`, `message` |
+| `ShutdownTimedOut` (2) | `pendingEntries`, `timeoutMilliseconds` |
+
+`affectedEntries` is the size of the batch whose write could not be confirmed. A partial write can leave some of those entries in the file. Rotation and configuration reload failures report zero entries. Later batches can proceed when the destination becomes writable again.
 
 # Explanation
 
@@ -124,3 +142,17 @@ When there is an exception, a little exception information is also given.
 
 **If you set it with a familiar text editor, you will be able to send a fun life of log analysis**
 ![Editor](./images/image02.jpg)
+
+## Behavior checks and performance
+
+Run from the repository root with the .NET 10 SDK or later.
+
+```sh
+dotnet run --project FileLogger/BehaviorChecks -c Release
+dotnet run --project FileLogger/BehaviorChecks -c Release -- check
+dotnet run --project FileLogger/BehaviorChecks -c Release -- benchmark --entries 20000 --workers 4
+```
+
+The default command runs both. `check` covers the output format, timestamps, filtering, rotation, retention, configuration reload, output paths, I/O diagnostics, and shutdown. For an intentional behavior change, update the corresponding expectation alongside the implementation. The runner returns a nonzero exit code on a mismatch.
+
+The benchmark warms up each case, then measures one producer and up to the requested number of concurrent producers. It reports how long the `ILogger` calls took and when the last line became observable in the file, including the logger's buffering delay and a short polling interval. It also reports process CPU time and managed bytes allocated per entry over that interval. It verifies entry counts and IDs, and uses a large file size limit to keep rotation out of ordinary runs. For comparisons, use the same Release command, workload, and machine. Each run uses a fresh temporary directory.

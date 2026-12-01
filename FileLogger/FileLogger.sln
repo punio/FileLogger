@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FileLogger", "FileLogger\Fi
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Test", "Test\Test.csproj", "{7E4FCD13-4A44-40A6-B057-AC61CE908B33}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BehaviorChecks", "BehaviorChecks\BehaviorChecks.csproj", "{4A6DA54E-1708-4A53-A81C-4AE39485B3BF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{7E4FCD13-4A44-40A6-B057-AC61CE908B33}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7E4FCD13-4A44-40A6-B057-AC61CE908B33}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7E4FCD13-4A44-40A6-B057-AC61CE908B33}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4A6DA54E-1708-4A53-A81C-4AE39485B3BF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A6DA54E-1708-4A53-A81C-4AE39485B3BF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A6DA54E-1708-4A53-A81C-4AE39485B3BF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A6DA54E-1708-4A53-A81C-4AE39485B3BF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

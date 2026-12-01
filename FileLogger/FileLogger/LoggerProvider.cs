@@ -31,6 +31,8 @@ namespace FileLogger
 		public abstract bool IsEnabled(LogLevel logLevel);
 		public abstract void WriteLog(LogEntry info);
 
+		internal virtual bool IsEnabled(LogLevel logLevel, string category) => IsEnabled(logLevel);
+
 
 		internal IExternalScopeProvider ScopeProvider => _scopeProvider ?? (_scopeProvider = new LoggerExternalScopeProvider());
 

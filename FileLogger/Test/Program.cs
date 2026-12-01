@@ -23,7 +23,7 @@ namespace Test
 					// Configの追加
 					configApp.SetBasePath(Path.GetDirectoryName(Process.GetCurrentProcess().MainModule.FileName));
 					configApp.AddCommandLine(args);
-					configApp.AddJsonFile("appsettings.json");
+					configApp.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
 #if DEBUG
 					configApp.AddJsonFile("appsettings.Development.json", false, true);
 #endif
